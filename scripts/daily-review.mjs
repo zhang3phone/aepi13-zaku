@@ -5,7 +5,6 @@ import pg from 'pg';
 import {reconcileFailures,reconcileReady} from '../lib/daily-review-state.mjs';
 import {LearningStore} from '../lib/learning-store.mjs';
 import {POLICY,REVIEW_SCHEMA,isoDay,validateConfig,ReadOnlyGraph,collect,buildRecord,redactEvidence,failureRecord,digest} from '../lib/daily-review.mjs';
-if(process.env.DEMO_MODE!=='false')throw Error('daily_review_requires_explicit_live_mode');
 const args=process.argv.slice(2);if(args.some(x=>!['--trial'].includes(x)))throw Error('unsupported_review_argument');
 const slot=args.includes('--trial')?'trial':'daily';
 const config=validateConfig(JSON.parse(await fs.readFile(process.env.REVIEW_CONFIG||'/run/daily-review.json','utf8')));
@@ -54,7 +53,7 @@ async function run(t){
    await client.query('UPDATE mw_daily_review_runs SET status=\'ready\',payload=$5,evidence=$6,error_code=NULL,updated_at=now() WHERE '+where,[...params,payload,redactEvidence(evidence)]);
    await client.query('UPDATE mw_daily_review_attempts SET status=\'collected\',payload=$6 WHERE '+where+' AND attempt=$5',[...params,attempt,{evidence:ref,capturedAt:evidence.capturedAt}]);
   }
-  const saved=await store.append(payload,'服务器规则复盘（非AI模型）');
+  const saved=await store.append(payload,'117服务器规则复盘（非AI模型）');
   const checked=(await store.list(t.accountId,[t.adId])).find(r=>r.hash===saved.hash);
   if(!checked||checked.recordKey!==payload.recordKey)throw Error('learning_readback_failed');
   await client.query('UPDATE mw_daily_review_runs SET status=\'recorded\',record_hash=$5,error_code=NULL,updated_at=now() WHERE '+where,[...params,saved.hash]);
@@ -71,7 +70,7 @@ async function run(t){
     await client.query('UPDATE mw_daily_review_runs SET status=CASE WHEN payload IS NULL THEN \'failed\' ELSE \'ready\' END,failure_payload=$5,error_code=$6,updated_at=now() WHERE '+where,[...params,errorPayload,code]);
     const known=await store.list(t.accountId,[t.adId]);
     if(known.length&&known.every(r=>r.campaignId===t.campaignId&&r.adsetId===t.adsetId)){
-     const saved=await store.append(errorPayload,'服务器检查异常（规则程序）');failureHash=saved.hash;
+     const saved=await store.append(errorPayload,'117服务器检查异常（规则程序）');failureHash=saved.hash;
      const check=(await store.list(t.accountId,[t.adId])).find(r=>r.hash===failureHash);if(!check)throw Error('failure_record_unverified');
      await client.query('UPDATE mw_daily_review_runs SET failure_hash=$5 WHERE '+where,[...params,failureHash]);
     }

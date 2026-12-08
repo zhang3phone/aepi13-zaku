@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AEPI13 · Zaku | 广告AI分析</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/family-ui.css"><link rel="stylesheet" href="/ai.css?v=0.2.0-preview.1"></head><body><main class="ai-page"><header><div><a href="/#demobrand">返回广告与复盘</a><h1>广告AI分析</h1><p>使用真实资料 · 人工审核 · 按实际执行复查</p></div><span class="ai-badge">付费与自动发送未启用</span></header><p id="ai-status" role="status">正在核对会话…</p><nav class="ai-tabs" aria-label="当前功能"><button data-tab="analysis" aria-pressed="true">广告分析</button><button data-tab="settings">模型设置</button><button data-tab="bots">钉钉与飞书</button><button data-tab="history">任务与回执</button><a id="settings-link" href="/ai?view=settings">设置</a><a id="analysis-link" href="/ai" hidden>返回广告分析</a></nav>
+<section data-panel="analysis"><h2>先核对本次分析资料</h2><form id="scope-form" class="ai-form"><label>平台<select name="platform"><option value="facebook">Facebook</option><option value="amazon">亚马逊</option></select></label><label data-fb>账户ID<input name="accountId" inputmode="numeric"></label><label>广告活动／系列ID<input name="campaignId" inputmode="numeric" required></label><label data-fb>广告组ID<input name="adsetId" inputmode="numeric"></label><label>广告ID<input name="adId" inputmode="numeric"></label><label data-amazon hidden>店铺<input name="shop" placeholder="例如 DEMO-US"></label><label data-amazon hidden>类型<select name="kind"><option>SP</option><option>SB</option><option>SD</option></select></label><label>开始日期<input name="since" type="date" required></label><label>结束日期<input name="until" type="date" required></label><button type="submit">预览真实资料</button></form><div id="evidence"></div><form id="quote-form" class="ai-form" hidden><label>分析方式<select name="method"><option value="local-codex">本地Codex</option><option value="api">API分析</option></select></label><label>API服务商<select name="provider"><option value="deepseek">DeepSeek主分析</option><option value="openai">OpenAI独立复核</option></select></label><label class="ai-check"><input type="checkbox" name="images">包含已归档真实图片（OpenAI）</label><button id="analysis-preview-button">核对本地Codex任务</button></form><div id="quote"></div><div id="result"></div></section>
+<section data-panel="settings" hidden><h2>设置 · 模型服务</h2><p>两家凭据分别保存。先登记模型和价格，再验证账户当前模型列表。不会自动换服务商，也不会启用每日付费分析。</p><form id="provider-form" class="ai-form"><label>服务商<select name="provider"><option value="deepseek">DeepSeek官方</option><option value="openai">OpenAI官方</option></select></label><label>模型ID<input name="model" required placeholder="填写账户实际可用模型"></label><label>API Key<input type="password" name="apiKey" autocomplete="new-password" placeholder="仅写入，不回显；留空保留原凭据"></label><label>输入价格（USD／百万token）<input name="inputPrice" type="number" step="0.000001" min="0" required></label><label>输出价格（USD／百万token）<input name="outputPrice" type="number" step="0.000001" min="0" required></label><label>价格核实日期<input name="priceDate" type="date" required></label><label>每批最大输出token<input name="maxOutputTokens" type="number" min="256" max="8000" value="3000" required></label><button>保存并回读配置</button><button type="button" id="models">验证模型列表（不生成分析）</button></form><div id="provider-state"></div></section>
+<section data-panel="bots" hidden><h2>设置 · 钉钉与飞书</h2><p>日报每天美西09:00使用已同步数据、规则检查和已有模型分析；不自动产生新模型费用。Webhook负责群推送，应用机器人负责私聊。只有白名单人员可以查询指定账户。</p><div class="ai-form bot-platform-picker"><label>平台<select name="platform" form="bot-form"><option value="dingtalk">钉钉</option><option value="feishu">飞书</option></select></label></div><aside class="bot-setup-guide" aria-label="机器人填写帮助">
+<p><strong>第一次配置？</strong>先选择上方的平台，再展开对应说明。群日报使用Webhook；私聊问答使用应用机器人，两种配置不能互相代替。</p>
+<details><summary id="bot-guide-summary">钉钉：每个字段在哪里找</summary>
+<div data-bot-guide="dingtalk">
+<p><a href="https://open-dev.dingtalk.com/" target="_blank" rel="noopener noreferrer">打开钉钉开发者后台 ↗</a>，用有应用管理权限的账号登录，先选对企业，再进入企业内部应用。菜单名称可能调整，按下列字段名查找。</p>
+<dl class="bot-field-guide">
+<div><dt>企业／租户ID</dt><dd><b>填写企业CorpId。</b>在开发者后台首页查看当前企业信息。不要填企业名称、应用AgentId或Client ID。</dd></div>
+<div><dt>应用ID／AppKey</dt><dd><b>填写Client ID（原AppKey）。</b>进入应用详情 → 应用信息／凭证与基础信息 → 应用凭证。不要误填同页的AgentId。</dd></div>
+<div><dt>钉钉robotCode</dt><dd>进入同一应用 → 应用能力 → 机器人，复制机器人编码RobotCode。按页面实际值填写，不假定它一定等于AppKey。</dd></div>
+<div><dt>应用Secret</dt><dd><b>填写Client Secret（原AppSecret）。</b>与Client ID在同一凭证页。它属于应用机器人，不是群机器人的加签密钥；不要点击重置旧密钥。</dd></div>
+<div><dt>群Webhook</dt><dd>钉钉客户端打开目标群 → 群设置 → 智能群助手／机器人 → 自定义机器人。复制该群机器人提供的完整Webhook，保留access_token参数。若企业不允许自定义机器人，请联系管理员，不能用其他群地址替代。</dd></div>
+<div><dt>签名密钥</dt><dd>在上述<b>群自定义机器人</b>安全设置中选择或查看“加签”，复制对应密钥。这里不填AppSecret；若现有机器人使用其他安全方式，以其实际配置核对，不擅自改动。</dd></div>
+<div><dt>平台人员ID</dt><dd><b>填写本企业员工userId。</b>由管理员从通讯录成员信息或官方API调试工具核实；也可在正式接收器联调时核对本人私聊事件的senderStaffId。不要填昵称、手机号、unionId或钉钉号。找不到时先留空，不增加猜测的白名单。</dd></div>
+</dl>
+<p><a href="https://open-dingtalk.github.io/developerpedia/docs/explore/tutorials/stream/event/go/create-app/" target="_blank" rel="noopener noreferrer">官方应用凭证说明 ↗</a> · <a href="https://open.dingtalk.com/document/robots/custom-robot-access" target="_blank" rel="noopener noreferrer">自定义群机器人说明 ↗</a></p>
+</div>
+<div data-bot-guide="feishu" hidden>
+<p><a href="https://open.feishu.cn/app" target="_blank" rel="noopener noreferrer">打开飞书开发者后台 ↗</a>，选择正确企业的自建应用。当前仅接入中国飞书，国际版Lark的凭据和地址不能混用。</p>
+<dl class="bot-field-guide">
+<div><dt>企业／租户ID</dt><dd><b>填写tenant_key。</b>打开官方API调试台，绑定本应用，查询“获取企业信息”，查看返回的data.tenant.tenant_key；也可在正式联调时核对可信事件header.tenant_key。不要填企业编号display_id、名称或tenant_access_token。调试权限不足时请管理员核实，不为此默认申请全量通讯录权限。</dd></div>
+<div><dt>应用ID／AppKey</dt><dd><b>填写App ID。</b>应用详情 → 基础信息 → 凭证与基础信息 → 应用凭证。常见以cli_开头；以控制台复制值为准。</dd></div>
+<div><dt>应用Secret</dt><dd><b>填写同一应用的App Secret。</b>与App ID在同页。不是Verification Token、Encrypt Key或群签名密钥。</dd></div>
+<div><dt>钉钉robotCode</dt><dd>飞书不需要填写该项，切换到飞书后会隐藏。</dd></div>
+<div><dt>群Webhook</dt><dd>飞书客户端进入目标群 → 群设置 → 群机器人 → 添加／选择自定义机器人 → 复制Webhook地址。只用于该群日报，不能接收私聊提问。</dd></div>
+<div><dt>签名密钥</dt><dd>在同一个自定义群机器人的安全设置中查看“签名校验”的密钥。与应用App Secret不同；不要复制其他群的配置。</dd></div>
+<div><dt>平台人员ID</dt><dd><b>填写同一应用下的open_id。</b>进入官方API调试台 → 绑定本应用 → 找到含user_id_type或member_id_type的接口 → 选open_id → 点击“复制open_id”，选择本人并复制成员ID，无需为了取ID发送消息。open_id常以ou_开头，不同应用下不同；不能填user_id、union_id、chat_id或姓名。</dd></div>
+</dl>
+<p><a href="https://open.feishu.cn/document/uAjLw4CM/ukTMukTMukTM/tenant-v2/tenant/query" target="_blank" rel="noopener noreferrer">获取企业信息 ↗</a> · <a href="https://open.feishu.cn/document/faq/trouble-shooting/how-to-obtain-openid" target="_blank" rel="noopener noreferrer">获取open_id ↗</a> · <a href="https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot" target="_blank" rel="noopener noreferrer">自定义群机器人说明 ↗</a></p>
+</div>
+</details>
+<details><summary>私聊问答还需要在平台上配置什么？</summary>
+<div data-bot-guide="dingtalk"><ol><li>在企业内部应用中增加机器人能力，接收模式选择Stream。</li><li>按官方接口要求开通企业内机器人发送消息权限，并核对单聊能力。将指定员工加入应用可用范围，按企业流程发布应用版本。</li><li>把同企业员工userId绑定到AEPI13现有启用账号。只绑定获准查询广告的人员。</li></ol></div>
+<div data-bot-guide="feishu" hidden><ol><li>在企业自建应用中增加机器人能力。</li><li>在事件与回调中选择长连接，订阅im.message.receive_v1；核对单聊接收权限和以机器人身份发送消息权限，按控制台要求完成审批。</li><li>按企业流程发布版本，将指定员工加入应用可用范围。再把同一应用下的open_id绑定到AEPI13账号。</li></ol></div>
+<p>这些是平台配置步骤，不会由本页自动创建应用、申请权限或发布版本。117接收器与发送Worker仍需单独启用和验收。</p>
+</details>
+<details><summary>AEPI13账号、广告范围和启用顺序怎么填？</summary>
+<dl class="bot-field-guide"><div><dt>AEPI13登录名</dt><dd>填写工作台已经存在且启用的登录账号，例如你本人登录的账号；不能填平台昵称。这不会创建新账号。</dd></div><div><dt>允许的账户／店铺</dt><dd>格式为facebook:账户ID或amazon:店铺名，多项用英文逗号分隔。账户ID从Facebook账户连接页核对；店铺名称与亚马逊列表一致。界面示例只是格式，不代表已授权范围。</dd></div><div><dt>群日报与私聊日报</dt><dd>启用指定群日报需同时填写该群Webhook及群日报范围；私聊日报在对应人员行勾选。群消息对群内成员可见，须确认收件群和业务范围。</dd></div></dl>
+<p>当前表单统一登记应用身份，企业／租户ID和应用ID仍为必填。仅准备群日报时，未确认的应用身份不能随意填占位值；先准备好身份资料，再验证。</p>
+<ol><li>核对平台、企业、应用和收件人，私密填写凭据。</li><li>逐一选择收件目标，发送验证消息；核对相同测试编号实际到达，再点击确认收到。</li><li>所有必需目标确认收到后保存，并回读配置。手动测试、私聊接收和自动日报分别启用；保存不会自动开通其他功能。</li></ol>
+</details>
+<details><summary>保存了却收不到消息，先检查这几项</summary>
+<ul><li>配置保存、应用发布、接收器运行、平台接受消息、用户实际收到是不同状态。</li><li>同一企业、同一应用的凭据与人员ID是否匹配；员工是否在应用可用范围。</li><li>群Webhook与签名是否来自同一机器人；钉钉若使用关键词安全校验，日报内容是否满足现有规则。</li><li>117的付费模型、机器人发送和接收器开关目前关闭；不因填完表单而启用。先查“任务与回执”，不重复点击产生未知投递。</li></ul>
+</details>
+<p class="ai-muted">说明核对：2026-11-25。密钥只填本设置页，不要发到聊天、截图或Git；本说明不会调整广告或预算。</p>
+</aside>
+<form id="bot-form" class="ai-form"><label>企业／租户ID<input name="tenantId" required></label><label>应用ID／AppKey<input name="appId" required></label><label>钉钉robotCode<input name="robotCode"></label><label>应用Secret<input name="appSecret" type="password" autocomplete="new-password" placeholder="不回显，留空保留"></label><label>群Webhook<input name="hook" type="password" autocomplete="new-password" placeholder="仅允许平台官方HTTPS地址"></label><label>签名密钥<input name="signingSecret" type="password" autocomplete="new-password" placeholder="不回显，留空保留"></label><label class="ai-check"><input type="checkbox" name="hookEnabled">启用指定群日报</label><label>群日报范围<input name="hookScopes" placeholder="facebook:账户ID, amazon:店铺名"></label><div class="ai-wide"><h3>允许私聊的人员</h3><p>仅填写准确平台人员ID与已存在的AEPI13登录名，不按昵称识别人。</p><div id="members"></div><button type="button" id="add-member">添加人员</button></div></form><fieldset class="bot-verify-panel"><legend>验证收到后再保存</legend><div class="ai-form"><label>测试收件目标<select id="test-target"></select></label><button id="test-bot" type="button" disabled>发送验证消息</button><button id="confirm-bot-received" type="button" disabled>确认已收到测试消息</button></div><div id="bot-test-state" role="status"></div><button id="save-bot" type="submit" form="bot-form" disabled>保存已验证配置</button><p class="ai-muted">点击发送只会向选中的一个目标发送连通测试，不含广告数据。验证期间不会覆盖现有凭据；平台接受不等于已读。所有已登记人员及启用的群都确认收到后才可保存。</p></fieldset><div id="bot-state"></div></section>
+<section data-panel="history" hidden><h2>分析任务与发送回执</h2><button id="refresh-history">刷新状态</button><div id="history"></div></section><footer>模型只生成候选建议。审核不等于执行授权；本模块没有广告发布、预算调整或订单修改接口。</footer></main><script type="module" src="/ai.js?v=0.2.0-preview.1"></script></body></html>

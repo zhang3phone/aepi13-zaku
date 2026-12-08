@@ -27,7 +27,7 @@
     },
     "web": {
       "build": ".",
-      "image": "aepi13-zaku:0.1.0-preview.2",
+      "image": "aepi13-zaku:0.2.0-preview.1",
       "env_file": [
         ".env.local"
       ],
@@ -41,7 +41,8 @@
       },
       "volumes": [
         "media-data:/data:ro",
-        "./vendor:/app/vendor:ro"
+        "./vendor:/app/vendor:ro",
+        "private-config:/run/ads-private"
       ],
       "networks": [
         "database"
@@ -62,7 +63,7 @@
       "profiles": [
         "live-review"
       ],
-      "image": "aepi13-zaku:0.1.0-preview.2",
+      "image": "aepi13-zaku:0.2.0-preview.1",
       "env_file": [
         ".env.local"
       ],
@@ -104,6 +105,7 @@
   "volumes": {
     "db-data": {},
     "media-data": {},
-    "review-outbox": {}
+    "review-outbox": {},
+    "private-config": {}
   }
 }

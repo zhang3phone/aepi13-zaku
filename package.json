@@ -1,6 +1,6 @@
 {
   "name": "aepi13-zaku",
-  "version": "0.1.0-preview.2",
+  "version": "0.2.0-preview.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,5 +19,5 @@
   },
   "systemId": "AEPI13-Zaku",
   "license": "MIT",
-  "description": "A self-hosted, read-only advertising review and learning workbench (preview)."
+  "description": "Self-hosted read-only advertising data and PDCA review workbench (sanitized preview)"
 }

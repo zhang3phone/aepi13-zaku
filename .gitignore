@@ -14,3 +14,11 @@ private/
 *.enc
 __pycache__/
 .DS_Store
+
+runtime/
+private-config/
+reports/
+*.csv
+*.xlsx
+*.sqlite*
+*.db

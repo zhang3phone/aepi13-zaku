@@ -1,0 +1,6 @@
+// Server-only entrypoint. No schema changes and no platform mutation methods.
+import pg from 'pg';import {Meta} from '../lib/meta.mjs';import {runDailyHistory} from '../lib/facebook-history-daily.mjs';
+if(process.env.WORKBENCH_ENV_FILE)process.loadEnvFile(process.env.WORKBENCH_ENV_FILE);
+const apply=process.argv.includes('--apply'),accounts=(process.env.FB_HISTORY_ACCOUNT_IDS||'').split(',').filter(Boolean);if(!accounts.length||accounts.length>5||new Set(accounts).size!==accounts.length||accounts.some(x=>!/^\d{5,30}$/.test(x)))throw Error('每日历史采集须明确配置1至5个账户');if(apply&&process.env.FB_HISTORY_ALLOW_ARCHIVE!=='1')throw Error('归档写入未开启');
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),pool=apply?new pg.Pool({connectionString:process.env.DATABASE_URL}):null,meta=apply?new Meta():null;
+try{const results=await runDailyHistory({pool,meta,accounts,today,apply});console.log(JSON.stringify({date:today,timezone:'America/Los_Angeles',mode:apply?'archive_apply':'planned',results,platformWrites:false}));if(results.some(r=>['failed','rate_limited'].includes(r.status)))process.exitCode=2;}finally{await pool?.end();await meta?.client?.close();}

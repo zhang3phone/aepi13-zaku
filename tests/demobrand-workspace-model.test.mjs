@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {cpa,money,number} from '../public/demobrand-workspace-model.js';
+test('missing spend and zero/missing purchases never become zero CPA or Infinity',()=>{for(const m of [{spend:null,purchases:2},{spend:10,purchases:0},{spend:10,purchases:null},{spend:Infinity,purchases:1}])assert.equal(money(cpa(m)),'—');assert.equal(money(cpa({spend:20,purchases:2})),'$10.00');assert.equal(money(cpa({spend:0,purchases:2})),'$0.00');});
+test('unknown versus real zero remain distinct',()=>{assert.equal(money(null),'—');assert.equal(number(undefined),'—');assert.equal(money(Infinity),'—');assert.equal(number(NaN),'—');assert.equal(number(0),'0');});
